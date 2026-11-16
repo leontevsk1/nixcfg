@@ -1,0 +1,67 @@
+name: build-cache
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - flake.nix
+      - flake.lock
+      - modules/**
+      - .github/workflows/build-cache.yml
+  workflow_dispatch:
+
+concurrency:
+  group: build-cache
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        host: [tecno, forge]
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      R2_BUCKET: ${{ secrets.R2_BUCKET }}
+      R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+    steps:
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /opt/hostedtoolcache/CodeQL
+          df -h /
+
+      - uses: actions/checkout@v4
+
+      - uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+
+      - name: Build ${{ matrix.host }}
+        run: |
+          nix build --print-build-logs --out-link result-${{ matrix.host }} \
+            .#nixosConfigurations.${{ matrix.host }}.config.system.build.toplevel
+
+      - name: Select paths missing from cache.nixos.org
+        run: |
+          nix path-info -r ./result-${{ matrix.host }} > all-paths
+          # В публичном кэше уже есть почти всё — заливаем только остальное
+          # (ядро zen, nvidia, ai-usagebar, наши runCommand и т.п.).
+          xargs -a all-paths -P 32 -I{} sh -c '
+            h=$(basename "{}" | cut -c1-32)
+            curl -sfI "https://cache.nixos.org/$h.narinfo" >/dev/null || echo "{}"
+          ' > to-push
+          wc -l all-paths to-push
+
+      - name: Push to R2
+        env:
+          NIX_CACHE_SECRET_KEY: ${{ secrets.NIX_CACHE_SECRET_KEY }}
+        run: |
+          umask 077
+          printf '%s' "$NIX_CACHE_SECRET_KEY" > "$RUNNER_TEMP/cache-key"
+          store="s3://${R2_BUCKET}?endpoint=${R2_ENDPOINT}&region=auto&compression=zstd&secret-key=${RUNNER_TEMP}/cache-key"
+          xargs -r -a to-push nix copy --no-recursive --to "$store"
+          rm -f "$RUNNER_TEMP/cache-key"
