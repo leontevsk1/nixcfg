@@ -86,7 +86,8 @@
         ))
         # breeze-hacked-cursor-theme # курсорная тема (иконки через pathsToLink)
         kdePackages.breeze # курсоры breeze_cursors (стоковый Breeze)
-        kdePackages.qt6ct # Qt6-приложения: тема через QT_QPA_PLATFORMTHEME (стиль Fusion, схема noctalia)
+        kdePackages.qt6ct # Qt6: платформенная тема, палитра Noctalia (qt6ct colors)
+        kdePackages.qtstyleplugin-kvantum # стиль виджетов (скругления/кнопки/диалоги); qt6ct style=kvantum
         polkit_gnome # polkit-агент: диалоги авторизации (монтирование, systemd), стартует из niri
         telegram-desktop # мессенджер (Qt6)
         # rustdesk удалён: при каждом обновлении норовил собираться из исходников
@@ -179,6 +180,7 @@
         "/share/icons"
         "/share/themes"
         "/share/qt6ct"
+        "/share/Kvantum" # встроенные темы плагина (KvGnomeDark и т.п.)
         "/share/glib-2.0"
         "/lib/qt-6/plugins"
         "/libexec" # polkit-gnome-агент

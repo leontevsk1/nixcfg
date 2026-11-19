@@ -43,6 +43,13 @@
   `standard_dialogs=xdgdesktopportal` в секции `[Appearance]`. Это пользовательский
   файл, не управляемый NixOS: настройка сохраняет тему qt6ct/Noctalia, но отдаёт
   выбор файлов порталу. После изменения полностью перезапустить Telegram.
+- Форма виджетов (кнопки, чекбоксы, диалоги) — не Fusion и не Breeze, а Kvantum:
+  пакет `kdePackages.qtstyleplugin-kvantum`, в qt6ct `style=kvantum`, активная
+  тема `~/.config/Kvantum/kvantum.kvconfig` → `Noctalia`. SVG и геометрию даёт
+  `~/.config/Kvantum/Noctalia/` (форк KvGnomeDark, ближе к Adwaita), цвета
+  переписывает шаблон Noctalia `config/noctalia/community-templates/kvantum`
+  в hyprdev. `QT_STYLE_OVERRIDE` не задавать — он обходит qt6ct. После смены
+  стиля перезапустить Qt-приложения.
 - После применения NixOS-конфига выйти из сессии и войти снова, чтобы старый
   процесс Nautilus освободил `org.freedesktop.FileManager1` и порталы перечитали
   настройки. Thunar не предоставляет диалоги «Открыть/Сохранить»: их рисует GTK.
