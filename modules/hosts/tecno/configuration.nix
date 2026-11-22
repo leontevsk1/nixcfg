@@ -137,6 +137,7 @@
         mailspring
         zeroclaw
         tealdeer
+        pdf-oxide
       ];
 
       # GTK/QT — синхронизация с Noctalia (adw-gtk3-dark + Papirus-Dark + Inter, breeze_cursors курсор)
