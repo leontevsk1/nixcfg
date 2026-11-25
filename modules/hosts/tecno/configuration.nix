@@ -137,7 +137,7 @@
         mailspring
         zeroclaw
         tealdeer
-        pdf-oxide
+        # ~/hyprdev/config/opencode/bin/install-pdf-oxide (без Rust-сборки).
       ];
 
       # GTK/QT — синхронизация с Noctalia (adw-gtk3-dark + Papirus-Dark + Inter, breeze_cursors курсор)
