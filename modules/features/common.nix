@@ -32,6 +32,10 @@
         "nix-command"
         "flakes"
       ];
+      nix.settings.extra-substituters = [ "https://leontevskii.cachix.org" ];
+      nix.settings.extra-trusted-public-keys = [
+        "leontevskii.cachix.org-1:12qPip277kPIC3af8RnliLW8KXFw7JH0/pHQkWj5DIo="
+      ];
 
       # Use latest Zen kernel.
       boot.kernelPackages = pkgs.linuxPackages_zen;

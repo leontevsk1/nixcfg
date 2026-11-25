@@ -18,15 +18,12 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 300
+    permissions:
+      contents: read
     strategy:
       fail-fast: false
       matrix:
         host: [tecno, forge]
-    env:
-      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
-      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-      R2_BUCKET: ${{ secrets.R2_BUCKET }}
-      R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
     steps:
       - name: Free disk space
         run: |
@@ -40,28 +37,21 @@ jobs:
           extra_nix_config: |
             experimental-features = nix-command flakes
 
+      - name: Check Cachix write token
+        env:
+          CACHIX_AUTH_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN }}
+        run: test -n "$CACHIX_AUTH_TOKEN" || { echo 'Add CACHIX_AUTH_TOKEN as a repository secret (write access to leontevskii)' >&2; exit 1; }
+
+      - uses: cachix/cachix-action@v17
+        with:
+          name: leontevskii
+          authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
+          skipPush: true
+
       - name: Build ${{ matrix.host }}
         run: |
           nix build --print-build-logs --out-link result-${{ matrix.host }} \
             .#nixosConfigurations.${{ matrix.host }}.config.system.build.toplevel
 
-      - name: Select paths missing from cache.nixos.org
-        run: |
-          nix path-info -r ./result-${{ matrix.host }} > all-paths
-          # В публичном кэше уже есть почти всё — заливаем только остальное
-          # (ядро zen, nvidia, ai-usagebar, наши runCommand и т.п.).
-          xargs -a all-paths -P 32 -I{} sh -c '
-            h=$(basename "{}" | cut -c1-32)
-            curl -sfI "https://cache.nixos.org/$h.narinfo" >/dev/null || echo "{}"
-          ' > to-push
-          wc -l all-paths to-push
-
-      - name: Push to R2
-        env:
-          NIX_CACHE_SECRET_KEY: ${{ secrets.NIX_CACHE_SECRET_KEY }}
-        run: |
-          umask 077
-          printf '%s' "$NIX_CACHE_SECRET_KEY" > "$RUNNER_TEMP/cache-key"
-          store="s3://${R2_BUCKET}?endpoint=${R2_ENDPOINT}&region=auto&compression=zstd&secret-key=${RUNNER_TEMP}/cache-key"
-          xargs -r -a to-push nix copy --no-recursive --to "$store"
-          rm -f "$RUNNER_TEMP/cache-key"
+      - name: Push ${{ matrix.host }} to Cachix
+        run: cachix push leontevskii ./result-${{ matrix.host }}

@@ -28,6 +28,17 @@
 - Поколения: configurationLimit = 5 + gc daily `--delete-generations +5`.
 - Полные грабли — скилл `nixos-rebuild-guard` и `INSIGHTS.md` в репо дотфайлов hyprdev.
 
+## Бинарный кеш
+
+GitHub Actions собирает `tecno` и `forge` и отправляет их замыкания в публичный
+`https://leontevskii.cachix.org`. Обе машины используют его как substituter с
+публичным ключом подписи в `modules/features/common.nix`; `devenv` не нужен.
+Перед запуском CI добавьте в GitHub → Settings → Secrets and variables → Actions
+секрет репозитория `CACHIX_AUTH_TOKEN`: токен Cachix с правом **Write** для
+кеша `leontevskii`. Значение токена не храните в репозитории. Без него workflow
+останавливается до сборки. Загрузка результатов в Cachix требует успешного
+завершения шага `Push … to Cachix` для обоих хостов.
+
 ## Firefox и прокси
 
 - В `browsers.nix` только приватность и прокси; расширения, профиль, UI и группы вкладок настраиваются в самом браузере.
