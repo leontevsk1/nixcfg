@@ -33,11 +33,39 @@
 GitHub Actions собирает `tecno` и `forge` и отправляет их замыкания в публичный
 `https://leontevskii.cachix.org`. Обе машины используют его как substituter с
 публичным ключом подписи в `modules/features/common.nix`; `devenv` не нужен.
+На машинах отрицательный результат поиска store path в substituter хранится
+5 минут (`narinfo-cache-negative-ttl`), поэтому короткое окно между началом
+проверки и публикацией в Cachix не превращается в часовую сборку из исходников.
 Перед запуском CI добавьте в GitHub → Settings → Secrets and variables → Actions
 секрет репозитория `CACHIX_AUTH_TOKEN`: токен Cachix с правом **Write** для
 кеша `leontevskii`. Значение токена не храните в репозитории. Без него workflow
 останавливается до сборки. Загрузка результатов в Cachix требует успешного
-завершения шага `Push … to Cachix` для обоих хостов.
+завершения шагов `Push … to Cachix` и `Verify … is visible in Cachix` для обоих
+хостов. Последний шаг проверяет публичный `.narinfo` корневого system closure,
+а не только успешный exit code клиента `cachix`.
+
+Если rebuild запускается сразу после CI или локальный Nix уже успел закешировать
+отрицательный lookup, принудительно обновите его для этой операции:
+
+```sh
+sudo nixos-rebuild switch \
+  --flake ~/nixcfg#tecno \
+  --option narinfo-cache-negative-ttl 0
+```
+
+Эту же команду с опцией `0` используйте при первом применении изменения TTL:
+новое значение `300` попадёт в `/etc/nix/nix.conf` только после успешного
+переключения на новое поколение.
+
+Для `forge` замените `#tecno` на `#forge`. Перед переключением можно проверить
+план без сборки:
+
+```sh
+nix build \
+  .#nixosConfigurations.tecno.config.system.build.toplevel \
+  --dry-run \
+  --option narinfo-cache-negative-ttl 0
+```
 
 ## Firefox и прокси
 

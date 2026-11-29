@@ -55,3 +55,24 @@ jobs:
 
       - name: Push ${{ matrix.host }} to Cachix
         run: cachix push leontevskii ./result-${{ matrix.host }}
+
+      - name: Verify ${{ matrix.host }} is visible in Cachix
+        run: |
+          store_path=$(readlink -f "result-${{ matrix.host }}")
+          narinfo_url="https://leontevskii.cachix.org/$(basename "$store_path").narinfo"
+
+          # Cachix/CDN publication can be briefly eventually consistent. A
+          # successful cachix push must be followed by a publicly readable
+          # narinfo before this job is considered complete.
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent --show-error "$narinfo_url" \
+              | grep -q '^StorePath: '; then
+              echo "Cachix published $store_path"
+              exit 0
+            fi
+            echo "Waiting for Cachix publication ($attempt/30): $narinfo_url"
+            sleep 10
+          done
+
+          echo "Cachix did not publish $store_path after 5 minutes" >&2
+          exit 1

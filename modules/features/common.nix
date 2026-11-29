@@ -32,6 +32,11 @@
         "nix-command"
         "flakes"
       ];
+      # New store paths become visible in Cachix only after CI finishes its
+      # upload. Do not keep a missing narinfo result for a full hour: otherwise
+      # a rebuild started just before the upload can unnecessarily compile a
+      # newly published dependency from source.
+      nix.settings.narinfo-cache-negative-ttl = 300;
       nix.settings.extra-substituters = [ "https://leontevskii.cachix.org" ];
       nix.settings.extra-trusted-public-keys = [
         "leontevskii.cachix.org-1:12qPip277kPIC3af8RnliLW8KXFw7JH0/pHQkWj5DIo="
