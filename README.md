@@ -34,8 +34,9 @@ GitHub Actions собирает `tecno` и `forge` и отправляет их 
 `https://leontevskii.cachix.org`. Обе машины используют его как substituter с
 публичным ключом подписи в `modules/features/common.nix`; `devenv` не нужен.
 На машинах отрицательный результат поиска store path в substituter хранится
-5 минут (`narinfo-cache-negative-ttl`), поэтому короткое окно между началом
-проверки и публикацией в Cachix не превращается в часовую сборку из исходников.
+5 минут (`narinfo-cache-negative-ttl`): это сокращает срок до повторного поиска
+в кеше, но не останавливает уже начатую сборку из исходников. Запускайте rebuild
+после успешного CI для того же коммита и `flake.lock`.
 Перед запуском CI добавьте в GitHub → Settings → Secrets and variables → Actions
 секрет репозитория `CACHIX_AUTH_TOKEN`: токен Cachix с правом **Write** для
 кеша `leontevskii`. Значение токена не храните в репозитории. Без него workflow
@@ -43,6 +44,10 @@ GitHub Actions собирает `tecno` и `forge` и отправляет их 
 завершения шагов `Push … to Cachix` и `Verify … is visible in Cachix` для обоих
 хостов. Последний шаг проверяет публичный `.narinfo` корневого system closure,
 а не только успешный exit code клиента `cachix`.
+Адрес этой записи — `https://leontevskii.cachix.org/<store-hash>.narinfo`
+(без имени пакета после хеша); её `StorePath` должен точно совпадать с результатом
+сборки. Workflow запускается при изменениях `flake.nix`, `flake.lock`, `modules/**`,
+`packages/**` и самого workflow; также доступен ручной запуск `workflow_dispatch`.
 
 Если rebuild запускается сразу после CI или локальный Nix уже успел закешировать
 отрицательный lookup, принудительно обновите его для этой операции:

@@ -90,7 +90,6 @@
         kdePackages.qtstyleplugin-kvantum # стиль виджетов (скругления/кнопки/диалоги); qt6ct style=kvantum
         polkit_gnome # polkit-агент: диалоги авторизации (монтирование, systemd), стартует из niri
         telegram-desktop # мессенджер (Qt6)
-        (pkgs.callPackage ../../../packages/ytm-rs.nix { }) # готовый Linux-бинарник, без Rust-сборки
         # rustdesk удалён: при каждом обновлении норовил собираться из исходников
         # (Rust-сборка съедает всю RAM) и перегревал ноут. Нужен разово —
         # `nix run nixpkgs#rustdesk` при рабочей сети ставится из кэша.
