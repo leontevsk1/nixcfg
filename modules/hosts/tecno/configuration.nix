@@ -270,6 +270,10 @@
       # Or disable the firewall altogether.
       # networking.firewall.enable = false;
 
+      # virbr0 (libvirt NAT для VM) — доверенный интерфейс: VM должна достучаться
+      # до Throne (прокси 2080, DNS 5533) на хосте, иначе падает в "no internet".
+      networking.firewall.trustedInterfaces = [ "virbr0" ];
+
       # Copy the NixOS configuration file and link it from the resulting system
       # (/run/current-system/configuration.nix). This is useful in case you
       # accidentally delete configuration.nix.
