@@ -9,6 +9,10 @@
 
     programs.virt-manager.enable = true;
 
+    # KSM: дедупликация одинаковых страниц памяти между хостом и VM (как
+    # memory ballooning на macOS) — освобождает RAM, пока гость простаивает.
+    hardware.ksm.enable = true;
+
     # Доступ юзера к /dev/kvm (ускорение) и к демону libvirtd
     users.users.leont.extraGroups = [ "libvirtd" "kvm" ];
 

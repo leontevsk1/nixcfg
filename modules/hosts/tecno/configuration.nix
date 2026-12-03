@@ -21,6 +21,7 @@
         self.nixosModules.flatpak
         self.nixosModules.noctalia
         self.nixosModules.noctaliaGreeter
+        self.nixosModules.virt
       ];
 
       networking.hostName = "tecno"; # Define your hostname.
