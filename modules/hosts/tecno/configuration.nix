@@ -22,6 +22,7 @@
         self.nixosModules.noctalia
         self.nixosModules.noctaliaGreeter
         self.nixosModules.virt
+        self.nixosModules.vmShare
       ];
 
       networking.hostName = "tecno"; # Define your hostname.
@@ -49,6 +50,39 @@
       # Сенсоры для Noctalia: батарея, bluetooth, режимы питания
       services.upower.enable = true;
       services.power-profiles-daemon.enable = true;
+
+      # Ryzen 7 5800U: прошивка Tecno позволяет чипу греться до ~100°C. Вместо
+      # урезания частот (power-saver) ограничиваем температуру: SMU сам снижает
+      # мощность, удерживая Tctl ≤ 80°C, а профиль питания можно держать
+      # balanced/performance. ryzen_smu даёт ryzenadj доступ к SMU без
+      # iomem=relaxed. Прошивка может сбрасывать лимиты (смена AC, выход из сна),
+      # поэтому лимит переприменяется после resume и раз в минуту.
+      # Проверка: sudo ryzenadj -i | grep -i "THM LIMIT CORE"
+      hardware.cpu.amd.ryzen-smu.enable = true;
+      systemd.services.ryzenadj-tctl = {
+        description = "Ryzen Tctl temperature limit (80°C)";
+        after = [
+          "systemd-modules-load.service"
+          "post-resume.target"
+        ];
+        wantedBy = [
+          "multi-user.target"
+          "post-resume.target"
+        ];
+        serviceConfig = {
+          Type = "oneshot";
+          ExecStart = "${pkgs.ryzenadj}/bin/ryzenadj --tctl-temp=80";
+          StandardOutput = "null";
+        };
+      };
+      systemd.timers.ryzenadj-tctl = {
+        wantedBy = [ "timers.target" ];
+        timerConfig = {
+          OnBootSec = "1min";
+          OnUnitActiveSec = "1min";
+        };
+      };
+
       hardware.bluetooth = {
         enable = true;
         powerOnBoot = true;
@@ -140,6 +174,7 @@
         mailspring
         zeroclaw
         tealdeer
+        ryzenadj # ручная проверка/подстройка лимитов SMU (sudo ryzenadj -i)
         # ~/hyprdev/config/opencode/bin/install-pdf-oxide (без Rust-сборки).
       ];
 
