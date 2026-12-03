@@ -18,6 +18,7 @@
         self.nixosModules.tecnoHardware
         self.nixosModules.niri
         self.nixosModules.thunar
+        self.nixosModules.flatpak
         self.nixosModules.noctalia
         self.nixosModules.noctaliaGreeter
       ];

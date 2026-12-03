@@ -21,6 +21,9 @@
     # нет, поэтому обновлять только осознанно:
     #   nix flake update ai-usagebar
     ai-usagebar.url = "github:akitaonrails/ai-usagebar";
+
+    # Декларативная установка flatpak-приложений (modules/features/flatpak.nix)
+    nix-flatpak.url = "github:gmodena/nix-flatpak/?ref=latest";
   };
 
   outputs = inputs: inputs.flake-parts.lib.mkFlake { inherit inputs; } (inputs.import-tree ./modules);
