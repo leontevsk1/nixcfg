@@ -29,6 +29,7 @@
       jq
       psmisc # killall/pstree
       dnsutils
+      marp-cli # презентации из Markdown (marp input.md -o out.pdf/html/pptx)
     ];
 
     environment.variables.TERMINAL = "kitty";
