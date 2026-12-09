@@ -17,7 +17,7 @@
 - `modules/features/*.nix` — переиспользуемые фичи:
   - общие для обоих хостов: `browsers` (Firefox-политики + Chromium), `proxy` (Throne + gsettings для System Proxy),
     `cli-tools` (терминальный стек, neovim, kitty), `fonts`; база системы — `common`
-  - tecno-only: `niri`, `noctalia`, `noctalia-greeter`, `thunar`
+  - tecno-only: `niri`, `noctalia`, `noctalia-greeter`, `luciole`
 - `flake.nix` — inputs (nixpkgs-unstable, flake-parts, import-tree, wrapper-modules)
 
 ## Дисциплина
@@ -80,9 +80,13 @@ nix build \
 
 ## Файловый менеджер и диалоги файлов (tecno)
 
-- Папки открываются в Thunar (`inode/directory`). `programs.niri.useNautilus = false`
-  отключает D-Bus-интеграцию Nautilus и переключает FileChooser на GTK-портал;
-  GNOME-портал остаётся для демонстрации экрана.
+- `modules/features/luciole.nix` устанавливает Luciole из официального flake:
+  папки (`inode/directory`), «Показать в папке» (`org.freedesktop.FileManager1`)
+  и FileChooser (`luciole;gtk`). GNOME-портал отвечает за демонстрацию экрана и
+  скриншоты. Nautilus отключён через `programs.niri.useNautilus = false`.
+- Luciole открывает корзину и сетевые папки через GVfs, диски — через UDisks2.
+  При выборе носителя в боковой панели Luciole монтирует его; фонового
+  автомонтирования из `thunar-volman` больше нет.
 - Для Qt-приложений, включая Telegram, в `~/.config/qt6ct/qt6ct.conf` нужно
   `standard_dialogs=xdgdesktopportal` в секции `[Appearance]`. Это пользовательский
   файл, не управляемый NixOS: настройка сохраняет тему qt6ct/Noctalia, но отдаёт
@@ -94,9 +98,9 @@ nix build \
   переписывает шаблон Noctalia `config/noctalia/community-templates/kvantum`
   в hyprdev. `QT_STYLE_OVERRIDE` не задавать — он обходит qt6ct. После смены
   стиля перезапустить Qt-приложения.
-- После применения NixOS-конфига выйти из сессии и войти снова, чтобы старый
-  процесс Nautilus освободил `org.freedesktop.FileManager1` и порталы перечитали
-  настройки. Thunar не предоставляет диалоги «Открыть/Сохранить»: их рисует GTK.
+- После применения NixOS-конфига перезайти в сессию. Пользовательские
+  `~/.config/mimeapps.list` и `~/.config/xdg-desktop-portal/niri-portals.conf`
+  имеют приоритет над настройками NixOS.
 
 ## Greeter (tecno): история и уроки
 

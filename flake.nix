@@ -22,6 +22,9 @@
     #   nix flake update ai-usagebar
     ai-usagebar.url = "github:akitaonrails/ai-usagebar";
 
+    # Keep Luciole's own nixpkgs pin for compatibility with upstream builds.
+    luciole.url = "github:noctalia-dev/luciole/v1.1.0";
+
     # Декларативная установка flatpak-приложений (modules/features/flatpak.nix)
     nix-flatpak.url = "github:gmodena/nix-flatpak/?ref=latest";
   };

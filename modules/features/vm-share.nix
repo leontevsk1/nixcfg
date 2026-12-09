@@ -1,6 +1,6 @@
 { ... }: {
   flake.nixosModules.vmShare = { ... }: {
-    # Общая папка хост <-> VM (Thunar <-> Explorer) через Samba, видна VM
+    # Общая папка хост <-> VM через Samba, видна в файловых менеджерах.
     # как \\192.168.122.1\vmshare. Доступ ограничен ACL (hosts allow/deny) +
     # NixOS firewall (virbr0 в trustedInterfaces, остальные интерфейсы
     # закрыты) — наружу в домашнюю сеть не торчит.

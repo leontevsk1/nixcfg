@@ -3,12 +3,11 @@
     # Niri — стоковая сессия; конфиг читается из ~/.config/niri/config.kdl (dotfiles)
     programs.niri = {
       enable = true;
-      # Nautilus по умолчанию добавляется в D-Bus и обслуживает FileChooser.
-      # Без него модуль Niri выбирает GTK-портал; папки открывает Thunar.
+      # Nautilus не нужен: на tecno FileChooser настраивает модуль Luciole.
       useNautilus = false;
     };
 
-    # Порталы: скриншоты/шаринг (niri работает с portal-gnome), gtk — общие диалоги
+    # GNOME для демонстрации экрана в Niri, GTK для общих порталов и fallback.
     xdg.portal = {
       enable = true;
       extraPortals = [

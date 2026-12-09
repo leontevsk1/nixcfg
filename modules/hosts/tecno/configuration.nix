@@ -17,7 +17,7 @@
         self.nixosModules.proxy
         self.nixosModules.tecnoHardware
         self.nixosModules.niri
-        self.nixosModules.thunar
+        self.nixosModules.luciole
         self.nixosModules.flatpak
         self.nixosModules.noctalia
         self.nixosModules.noctaliaGreeter
@@ -88,7 +88,7 @@
         powerOnBoot = true;
       };
 
-      # Монтирование дисков через Thunar/gvfs (sda1 и т.д.)
+      # Съёмные диски и LUKS для Luciole через GVfs.
       services.udisks2.enable = true;
 
       # Дискового swap нет (см. hardware-configuration) — zram вместо него.
