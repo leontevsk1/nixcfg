@@ -150,7 +150,7 @@
         fcitx5 # im-switch.nvim: авто-раскладка в nvim (fcitx5-remote)
         # opencode # бинарник в ~/.local/bin (v2.2.5), nixpkgs отстаёт — держим ручной
         adw-gtk3 # GTK тема (тёмная, синхронизирована с noctalia)
-        papirus-icon-theme # иконки (Papirus-Dark)
+        tela-circle-icon-theme # иконки (Tela-circle / Tela-circle-dark)
         typst
         ddcutil
         zed-editor
@@ -178,13 +178,13 @@
         # ~/hyprdev/config/opencode/bin/install-pdf-oxide (без Rust-сборки).
       ];
 
-      # GTK/QT — синхронизация с Noctalia (adw-gtk3-dark + Papirus-Dark + Inter, breeze_cursors курсор)
+      # GTK/QT — синхронизация с Noctalia (adw-gtk3-dark + Tela-circle-dark + Inter, breeze_cursors курсор)
       # NixOS-модулей типа gtk.gtk3 нет (это опции home-manager), поэтому
       # settings.ini GTK3/GTK4 генерируем сами — их читают все GTK-приложения.
       environment.etc."xdg/gtk-3.0/settings.ini".text = ''
         [Settings]
         gtk-theme-name=adw-gtk3-dark
-        gtk-icon-theme-name=Papirus-Dark
+        gtk-icon-theme-name=Tela-circle-dark
         gtk-font-name=Inter 11
         gtk-cursor-theme-name=breeze_cursors
         gtk-cursor-theme-size=16
@@ -197,7 +197,7 @@
       environment.etc."xdg/gtk-4.0/settings.ini".text = ''
         [Settings]
         gtk-theme-name=adw-gtk3-dark
-        gtk-icon-theme-name=Papirus-Dark
+        gtk-icon-theme-name=Tela-circle-dark
         gtk-font-name=Inter 11
         gtk-cursor-theme-name=breeze_cursors
         gtk-cursor-theme-size=16
