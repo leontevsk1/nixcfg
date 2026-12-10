@@ -31,6 +31,7 @@
       dnsutils
       marp-cli # презентации из Markdown (marp input.md -o out.pdf/html/pptx)
       vivify # live md-просмотр (viv file.md), плагин nvim — vivify.vim в дотфайлах
+      (python3.withPackages (ps: [ ps.pynvim ])) # python3-провайдер nvim: vivify.vim кодирует пути (кириллица) через urllib
     ];
 
     environment.variables.TERMINAL = "kitty";
