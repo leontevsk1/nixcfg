@@ -30,6 +30,7 @@
       psmisc # killall/pstree
       dnsutils
       marp-cli # презентации из Markdown (marp input.md -o out.pdf/html/pptx)
+      vivify # live md-просмотр (viv file.md), плагин nvim — vivify.vim в дотфайлах
     ];
 
     environment.variables.TERMINAL = "kitty";
