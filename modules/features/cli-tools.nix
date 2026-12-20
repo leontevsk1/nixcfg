@@ -4,6 +4,7 @@
     programs.neovim = {
       enable = true;
       defaultEditor = true;
+      withPython3 = true; # Vivify: URL с кириллицей, в том числе внутри проектной .venv
     };
 
     # yazi: БЕЗ programs.yazi модуля — он всегда экспортирует YAZI_CONFIG_HOME
@@ -31,7 +32,12 @@
       dnsutils
       marp-cli # презентации из Markdown (marp input.md -o out.pdf/html/pptx)
       vivify # live md-просмотр (viv file.md), плагин nvim — vivify.vim в дотфайлах
-      (python3.withPackages (ps: [ ps.pynvim ])) # python3-провайдер nvim: vivify.vim кодирует пути (кириллица) через urllib
+      # Один python3 в PATH: несколько withPackages конкурируют за один и тот же bin/python3.
+      (python3.withPackages (ps: [
+        ps.pynvim # Vivify: URL с кириллицей
+        ps.psutil
+        ps.pytest # запуск тестов из Neovim вне .venv
+      ]))
       tinymist # LSP + движок live-превью Typst (плагин nvim — typst-preview.nvim в дотфайлах)
       websocat # связь typst-preview.nvim с tinymist
     ];

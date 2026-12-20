@@ -115,11 +115,6 @@
       # List packages installed in system profile.
       # You can use https://search.nixos.org/ to find more packages (and options).
       environment.systemPackages = with pkgs; [
-        (python3.withPackages (
-          ps: with ps; [
-            psutil
-          ]
-        ))
         # breeze-hacked-cursor-theme # курсорная тема (иконки через pathsToLink)
         kdePackages.breeze # курсоры breeze_cursors (стоковый Breeze)
         kdePackages.qt6ct # Qt6: платформенная тема, палитра Noctalia (qt6ct colors)
@@ -135,12 +130,46 @@
         loupe # просмотрщик изображений (GNOME)
         zathura # просмотрщик PDF/ps/djvu (pdf-mupdf включён по умолчанию)
         wl-clipboard # wl-copy/wl-paste: без них opencode не может вставить изображение из буфера (Ctrl+V)
-        nil # LSP-сервер для Nix (nil_ls)
-        nixfmt # форматтер Nix, подключается через nil
-        nixd # LSP-сервер для Nix: Serena MCP требует именно nixd (nil остаётся за nvim)
-        lua-language-server # LSP Lua: Serena (fallback к авто-качаемому)
-        gopls # LSP Go: Serena требует установленный gopls
-        rustup # Rust: после ребилда один раз `rustup default stable` (gcc выше — линкер)
+
+        # Серверы для Neovim (tinymist в cliTools) и Serena.
+        nil
+        nixd # Serena использует nixd, Neovim — nil
+        lua-language-server
+        gopls
+        rustup
+        (lib.hiPrio rust-analyzer) # вместо прокси rustup без установленного компонента
+        pyright
+        ruff # ruff server и ruff format
+        clang-tools # clangd и clang-format
+        bash-language-server
+        shellcheck # диагностика через bash-language-server
+        yaml-language-server
+        taplo
+        dockerfile-language-server
+        vscode-langservers-extracted # CSS, HTML, JSON
+        typescript-language-server # JS/TS, включая JSX/TSX
+        # Диагностика KDL для Niri. В закреплённом nixpkgs этого сервера пока нет.
+        (rustPlatform.buildRustPackage rec {
+          pname = "kdl-lsp";
+          version = "6.7.1";
+          src = fetchCrate {
+            inherit pname version;
+            unpack = false;
+            hash = "sha256-u89LLdmD9h3DkosrCsVfiOtwlUiuba066Jq8bFNOTCw=";
+          };
+          cargoHash = "sha256-S7IcKQR4bbJagLjkjW6A2bABNqsIxlnIEWn+PC6N0PI=";
+        })
+
+        # Форматирование (Conform) и отладка (nvim-dap).
+        nixfmt
+        stylua
+        shfmt
+        yamlfmt
+        prettier
+        python3Packages.debugpy
+        delve
+        lldb # lldb-dap для C, C++ и Rust
+
         gh # GitHub CLI: для агентов (GitHub-MCP отвергнут в пользу CLI — у моделей лучше данные на gh)
         brightnessctl # биндинги XF86MonBrightness в niri ссылаются на него
         wev # Wayland event viewer: отладка Fn-клавиш
