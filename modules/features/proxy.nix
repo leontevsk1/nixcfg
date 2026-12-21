@@ -20,9 +20,15 @@
     # запросы к роутеру, поэтому DNS уходил в обход прокси. Публичные резолверы
     # идут через TUN (hijack-dns → remote DNS Throne); 77.88.8.8 — запасной,
     # если Throne не запущен.
-    networking.networkmanager.insertNameservers = [
-      "1.1.1.1"
-      "77.88.8.8"
-    ];
+    #
+    # Не networkmanager.insertNameservers: его dispatcher-скрипт правит
+    # /etc/resolv.conf по событию up, а NetworkManager сразу после
+    # (dhcp4-change) перезаписывает файл через openresolv — правка теряется.
+    # name_servers в openresolv применяется при каждой генерации resolv.conf;
+    # DHCP-серверы роутера (192.168.*, fe80::*) убираем из списка.
+    networking.resolvconf.extraConfig = ''
+      name_servers='1.1.1.1 77.88.8.8'
+      name_server_blacklist='192.168.* fe80::*'
+    '';
   };
 }

@@ -77,10 +77,12 @@ nix build \
 - В `browsers.nix` только приватность и прокси; расширения, профиль, UI и группы вкладок настраиваются в самом браузере.
 - Прокси системный (`network.proxy.type = 5`): активен, только пока в Throne включён System Proxy
   (пишет в gsettings `org.gnome.system.proxy`, поэтому модуль `proxy` ставит glib и схемы).
-- `proxy.nix` также подставляет публичные DNS (`insertNameservers`: 1.1.1.1, 77.88.8.8):
+- `proxy.nix` также подменяет DNS через `networking.resolvconf.extraConfig` (`name_servers`:
+  1.1.1.1, 77.88.8.8; DHCP-серверы роутера `192.168.*` и `fe80::*` в `name_server_blacklist`):
   DNS роутера отдаёт NXDOMAIN для `youtube.com`, а Throne TUN обходит приватные диапазоны
   и не перехватывает запросы к `192.168.1.1`. Без этого ytm-rs (режим прокси `system`,
-  без `HTTPS_PROXY`) падает с `dns error: Name or service not known`.
+  без `HTTPS_PROXY`) падает с `dns error: Name or service not known`. `networkmanager.insertNameservers`
+  не подходит: его dispatcher-скрипт правит resolv.conf до того, как NM перезапишет его сам.
 
 ## Файловый менеджер и диалоги файлов (tecno)
 
