@@ -14,5 +14,15 @@
     ];
     environment.pathsToLink = [ "/share/glib-2.0" ];
     programs.dconf.enable = true;
+
+    # DNS роутера (192.168.1.1) отдаёт NXDOMAIN для youtube.com и music.youtube.com.
+    # TUN Throne обходит приватные диапазоны (192.168.0.0/16) и не перехватывает
+    # запросы к роутеру, поэтому DNS уходил в обход прокси. Публичные резолверы
+    # идут через TUN (hijack-dns → remote DNS Throne); 77.88.8.8 — запасной,
+    # если Throne не запущен.
+    networking.networkmanager.insertNameservers = [
+      "1.1.1.1"
+      "77.88.8.8"
+    ];
   };
 }
