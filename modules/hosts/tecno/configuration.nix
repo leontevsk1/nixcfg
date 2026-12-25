@@ -144,7 +144,7 @@
         bash-language-server
         shellcheck # диагностика через bash-language-server
         yaml-language-server
-        taplo
+        tombi
         dockerfile-language-server
         vscode-langservers-extracted # CSS, HTML, JSON
         typescript-language-server # JS/TS, включая JSX/TSX
